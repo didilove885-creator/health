@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BMR / TDEE 與每日熱量體重紀錄器</title>
+  <title>BMR / TDEE 與每日熱量體重運動紀錄器</title>
   <style>
     :root {
       --primary-color: #2b6cb0;
       --primary-hover: #2c5282;
+      --success-color: #38a169;
       --bg-color: #f7fafc;
       --card-bg: #ffffff;
       --text-color: #2d3748;
@@ -45,7 +46,7 @@
       border: 1px solid var(--border-color);
     }
 
-    h1, h2 {
+    h1, h2, h3 {
       color: var(--primary-color);
       margin-bottom: 15px;
     }
@@ -128,11 +129,12 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      margin-top: 15px;
+      margin-top: 10px;
+      margin-bottom: 20px;
     }
 
     th, td {
-      padding: 12px;
+      padding: 10px;
       text-align: left;
       border-bottom: 1px solid var(--border-color);
     }
@@ -141,14 +143,29 @@
       background-color: #edf2f7;
     }
 
-    .summary-bar {
+    .summary-card {
+      background-color: #f7fafc;
+      border: 2px dashed var(--primary-color);
+      border-radius: 8px;
+      padding: 15px;
+      margin-top: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .summary-row {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      margin-top: 15px;
-      padding-top: 15px;
-      border-top: 2px solid var(--border-color);
+      font-size: 15px;
+    }
+
+    .summary-row.highlight {
+      font-size: 18px;
       font-weight: bold;
+      border-top: 1px solid var(--border-color);
+      padding-top: 8px;
+      margin-top: 5px;
     }
 
     @media (max-width: 600px) {
@@ -212,15 +229,21 @@
     </div>
   </div>
 
-  <!-- 第二部分：每日飲食與體重紀錄 -->
+  <!-- 第二部分：每日體重、飲食與運動紀錄 -->
   <div class="card">
-    <h2>2. 每日飲食與體重紀錄</h2>
+    <h2>2. 每日體重、飲食與運動紀錄</h2>
     
+    <!-- 體重輸入 -->
+    <div class="form-group" style="margin-bottom: 20px;">
+      <label for="dailyWeight">今日體重 (kg)</label>
+      <input type="number" id="dailyWeight" placeholder="例如: 69.5" step="0.1" oninput="saveDailyWeight()" />
+    </div>
+
+    <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 20px 0;" />
+
+    <!-- 飲食紀錄區塊 -->
+    <h3>🍱 飲食攝取紀錄</h3>
     <div class="form-grid">
-      <div class="form-group">
-        <label for="dailyWeight">今日體重 (kg)</label>
-        <input type="number" id="dailyWeight" placeholder="例如: 69.5" step="0.1" oninput="saveDailyWeight()" />
-      </div>
       <div class="form-group">
         <label for="foodName">食物名稱</label>
         <input type="text" id="foodName" placeholder="例如: 雞胸肉便當" />
@@ -230,10 +253,8 @@
         <input type="number" id="foodCalories" placeholder="例如: 650" min="0" />
       </div>
     </div>
+    <button style="width: 100%; margin-bottom: 10px;" onclick="addFoodItem()">新增食物</button>
 
-    <button style="width: 100%; margin-bottom: 15px;" onclick="addFoodItem()">新增食物品項</button>
-
-    <!-- 食物清單表格 -->
     <table>
       <thead>
         <tr>
@@ -242,16 +263,60 @@
           <th style="width: 80px;">操作</th>
         </tr>
       </thead>
-      <tbody id="foodTableBody">
-        <!-- 動態繪製內容 -->
-      </tbody>
+      <tbody id="foodTableBody"></tbody>
     </table>
 
-    <!-- 總結數據列 -->
-    <div class="summary-bar">
-      <div>今日攝取總熱量：<span id="totalCalories" style="color: var(--primary-color);">0</span> kcal</div>
-      <div>熱量盈餘 / 赤字：<span id="calorieBalance">0</span> kcal</div>
+    <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 20px 0;" />
+
+    <!-- 運動紀錄區塊 -->
+    <h3>🏃‍♂️ 運動消耗紀錄</h3>
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="exerciseName">運動項目</label>
+        <input type="text" id="exerciseName" placeholder="例如: 慢跑 30 分鐘" />
+      </div>
+      <div class="form-group">
+        <label for="exerciseCalories">消耗熱量 (kcal)</label>
+        <input type="number" id="exerciseCalories" placeholder="例如: 300" min="0" />
+      </div>
     </div>
+    <button style="width: 100%; margin-bottom: 10px; background-color: var(--success-color);" onclick="addExerciseItem()">新增運動</button>
+
+    <table>
+      <thead>
+        <tr>
+          <th>運動項目</th>
+          <th>消耗熱量 (kcal)</th>
+          <th style="width: 80px;">操作</th>
+        </tr>
+      </thead>
+      <tbody id="exerciseTableBody"></tbody>
+    </table>
+
+    <!-- 總結數據卡片 -->
+    <div class="summary-card">
+      <div class="summary-row">
+        <span>基準消耗 (TDEE)：</span>
+        <span id="summaryTdee">0 kcal</span>
+      </div>
+      <div class="summary-row">
+        <span>運動總消耗：</span>
+        <span id="summaryExercise" style="color: var(--success-color);">+0 kcal</span>
+      </div>
+      <div class="summary-row">
+        <span>今日飲食總攝取：</span>
+        <span id="summaryFood" style="color: var(--primary-color);">0 kcal</span>
+      </div>
+      <div class="summary-row highlight">
+        <span>可再攝取額度：</span>
+        <span id="remainingCalories">0 kcal</span>
+      </div>
+      <div class="summary-row" style="font-size: 13px; color: #718096;">
+        <span>熱量盈餘 / 赤字狀態：</span>
+        <span id="calorieBalance">0 kcal</span>
+      </div>
+    </div>
+
   </div>
 
 </div>
@@ -261,7 +326,6 @@
   // 核心資料結構與初始化
   // ----------------------------------------------------
   
-  // 從 LocalStorage 載入歷史資料，若無則使用預設值
   let profile = JSON.parse(localStorage.getItem('health_profile')) || {
     gender: 'male',
     age: '',
@@ -274,14 +338,19 @@
 
   let dailyLog = JSON.parse(localStorage.getItem('health_daily_log')) || {
     weight: '',
-    foods: []
+    foods: [],
+    exercises: [] // 新增運動紀錄陣列
   };
 
-  // 網頁載入完成後初始化畫面
+  // 確保舊使用者相容性
+  if (!dailyLog.exercises) {
+    dailyLog.exercises = [];
+  }
+
   window.addEventListener('DOMContentLoaded', () => {
     loadProfileToUI();
     loadDailyLogToUI();
-    calculateTDEE(false); // 載入時自動計算一次（不彈出 Alert）
+    calculateTDEE(false);
   });
 
   // ----------------------------------------------------
@@ -295,36 +364,25 @@
     const weight = parseFloat(document.getElementById('weight').value);
     const activity = parseFloat(document.getElementById('activity').value);
 
-    // 基本驗證
     if (!age || !height || !weight || age <= 0 || height <= 0 || weight <= 0) {
       if (showAlert) alert('請完整填寫正確的年齡、身高與體重！');
       return;
     }
 
-    // Mifflin-St Jeor 公式計算 BMR
     let bmr = (10 * weight) + (6.25 * height) - (5 * age);
-    if (gender === 'male') {
-      bmr += 5;
-    } else {
-      bmr -= 161;
-    }
+    bmr += (gender === 'male') ? 5 : -161;
 
-    // 計算 TDEE
     const tdee = bmr * activity;
 
-    // 更新 Profile 物件並儲存至 LocalStorage
     profile = { gender, age, height, weight, activity, bmr: Math.round(bmr), tdee: Math.round(tdee) };
     localStorage.setItem('health_profile', JSON.stringify(profile));
 
-    // 更新 UI
     document.getElementById('bmrResult').textContent = `${profile.bmr} kcal`;
     document.getElementById('tdeeResult').textContent = `${profile.tdee} kcal`;
 
     updateCalorieBalance();
 
-    if (showAlert) {
-      alert('BMR 與 TDEE 設定已成功更新並儲存！');
-    }
+    if (showAlert) alert('BMR 與 TDEE 設定已成功更新並儲存！');
   }
 
   function loadProfileToUI() {
@@ -338,19 +396,18 @@
   }
 
   // ----------------------------------------------------
-  // 2. 每日飲食與體重紀錄邏輯
+  // 2. 每日體重、飲食與運動紀錄邏輯
   // ----------------------------------------------------
 
   function saveDailyWeight() {
-    const weightVal = document.getElementById('dailyWeight').value;
-    dailyLog.weight = weightVal;
+    dailyLog.weight = document.getElementById('dailyWeight').value;
     saveDailyLog();
   }
 
+  // --- 飲食處理 ---
   function addFoodItem() {
     const nameInput = document.getElementById('foodName');
     const caloriesInput = document.getElementById('foodCalories');
-
     const name = nameInput.value.trim();
     const calories = parseFloat(caloriesInput.value);
 
@@ -359,17 +416,10 @@
       return;
     }
 
-    const newItem = {
-      id: Date.now(),
-      name: name,
-      calories: calories
-    };
-
-    dailyLog.foods.push(newItem);
+    dailyLog.foods.push({ id: Date.now(), name, calories });
     saveDailyLog();
     renderFoodTable();
 
-    // 清空輸入框
     nameInput.value = '';
     caloriesInput.value = '';
   }
@@ -380,6 +430,67 @@
     renderFoodTable();
   }
 
+  function renderFoodTable() {
+    const tbody = document.getElementById('foodTableBody');
+    tbody.innerHTML = '';
+
+    dailyLog.foods.forEach(item => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${escapeHtml(item.name)}</td>
+        <td>${item.calories} kcal</td>
+        <td><button class="btn-danger" onclick="deleteFoodItem(${item.id})">刪除</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    updateCalorieBalance();
+  }
+
+  // --- 運動處理 ---
+  function addExerciseItem() {
+    const nameInput = document.getElementById('exerciseName');
+    const caloriesInput = document.getElementById('exerciseCalories');
+    const name = nameInput.value.trim();
+    const calories = parseFloat(caloriesInput.value);
+
+    if (!name || isNaN(calories) || calories < 0) {
+      alert('請輸入有效的運動項目與消耗熱量！');
+      return;
+    }
+
+    dailyLog.exercises.push({ id: Date.now(), name, calories });
+    saveDailyLog();
+    renderExerciseTable();
+
+    nameInput.value = '';
+    caloriesInput.value = '';
+  }
+
+  function deleteExerciseItem(id) {
+    dailyLog.exercises = dailyLog.exercises.filter(item => item.id !== id);
+    saveDailyLog();
+    renderExerciseTable();
+  }
+
+  function renderExerciseTable() {
+    const tbody = document.getElementById('exerciseTableBody');
+    tbody.innerHTML = '';
+
+    dailyLog.exercises.forEach(item => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${escapeHtml(item.name)}</td>
+        <td>${item.calories} kcal</td>
+        <td><button class="btn-danger" onclick="deleteExerciseItem(${item.id})">刪除</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    updateCalorieBalance();
+  }
+
+  // --- 儲存與載入 ---
   function saveDailyLog() {
     localStorage.setItem('health_daily_log', JSON.stringify(dailyLog));
   }
@@ -387,62 +498,49 @@
   function loadDailyLogToUI() {
     document.getElementById('dailyWeight').value = dailyLog.weight || '';
     renderFoodTable();
+    renderExerciseTable();
   }
 
-  function renderFoodTable() {
-    const tbody = document.getElementById('foodTableBody');
-    tbody.innerHTML = '';
-
-    let totalCalories = 0;
-
-    dailyLog.foods.forEach(item => {
-      totalCalories += item.calories;
-
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td>${escapeHtml(item.name)}</td>
-        <td>${item.calories} kcal</td>
-        <td>
-          <button class="btn-danger" onclick="deleteFoodItem(${item.id})">刪除</button>
-        </td>
-      `;
-      tbody.appendChild(tr);
-    });
-
-    document.getElementById('totalCalories').textContent = totalCalories;
-    updateCalorieBalance();
-  }
-
+  // --- 綜合熱量計算總結 ---
   function updateCalorieBalance() {
-    const totalCalories = dailyLog.foods.reduce((sum, item) => sum + item.calories, 0);
-    const balanceEl = document.getElementById('calorieBalance');
-    
-    if (profile.tdee > 0) {
-      const balance = totalCalories - profile.tdee;
-      if (balance > 0) {
-        balanceEl.textContent = `+${balance} (盈餘)`;
-        balanceEl.style.color = '#e53e3e'; // 紅色提示熱量盈餘
-      } else {
-        balanceEl.textContent = `${balance} (赤字)`;
-        balanceEl.style.color = '#38a169'; // 綠色提示熱量赤字
-      }
+    const totalFood = dailyLog.foods.reduce((sum, item) => sum + item.calories, 0);
+    const totalExercise = dailyLog.exercises.reduce((sum, item) => sum + item.calories, 0);
+    const tdee = profile.tdee || 0;
+
+    // 總可消耗容量 = TDEE + 運動消耗
+    const totalBudget = tdee + totalExercise;
+    // 剩餘可攝取額度 = 總可消耗 - 食物攝取
+    const remaining = totalBudget - totalFood;
+    // 赤字/盈餘 (飲食 - 總消耗)
+    const balance = totalFood - totalBudget;
+
+    document.getElementById('summaryTdee').textContent = `${tdee} kcal`;
+    document.getElementById('summaryExercise').textContent = `+${totalExercise} kcal`;
+    document.getElementById('summaryFood').textContent = `${totalFood} kcal`;
+
+    const remainingEl = document.getElementById('remainingCalories');
+    if (remaining >= 0) {
+      remainingEl.textContent = `${remaining} kcal (還可以吃)`;
+      remainingEl.style.color = 'var(--success-color)';
     } else {
-      balanceEl.textContent = '0';
-      balanceEl.style.color = 'inherit';
+      remainingEl.textContent = `0 kcal (已超標 ${Math.abs(remaining)} kcal)`;
+      remainingEl.style.color = 'var(--danger-color)';
+    }
+
+    const balanceEl = document.getElementById('calorieBalance');
+    if (balance > 0) {
+      balanceEl.textContent = `+${balance} kcal (熱量盈餘)`;
+      balanceEl.style.color = 'var(--danger-color)';
+    } else {
+      balanceEl.textContent = `${balance} kcal (熱量赤字)`;
+      balanceEl.style.color = 'var(--success-color)';
     }
   }
 
-  // 防止 XSS 攻擊的簡單字元轉義
   function escapeHtml(str) {
-    return str.replace(/[&<>"']/g, function(m) {
-      return {
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#039;'
-      }[m];
-    });
+    return str.replace(/[&<>"']/g, m => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
+    }[m]));
   }
 </script>
 
